@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대리점 정보 - EzNet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        // 로그인 확인
+        const userType = sessionStorage.getItem('userType');
+        if (userType !== 'admin') {
+            alert('관리자 로그인이 필요합니다.');
+            location.href = 'admin-login.html';
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.href = 'index.html';
+        }
+    </script>
+
+    <!-- 헤더 -->
+    <div class="header">
+        <div class="logo"><img src="./IMG/EZworks_samle_logo.png" alt="EzNet Logo"></div>
+        <div class="user-menu">
+            <div class="user-icon" onclick="toggleDropdown()">👤</div>
+            <div class="dropdown" id="dropdown">
+                <a href="#" onclick="logout()">로그아웃</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 네비게이션 -->
+    <nav class="nav">
+        <ul>
+            <li><a href="admin-home.html">홈</a></li>
+            <li><a href="admin-dealers.html" class="active">대리점 정보</a></li>
+            <li><a href="admin-inquiries.html">대리점 문의</a></li>
+        </ul>
+    </nav>
+
+    <!-- 컨텐츠 -->
+    <div class="container">
+        <!-- 통계 카드 -->
+        <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="stat-card">
+                <div class="stat-number">12</div>
+                <div class="stat-label">대리점 개수</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">103</div>
+                <div class="stat-label">평균 신청 건수</div>
+            </div>
+        </div>
+
+        <!-- 대리점 대시보드 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">대리점 대시보드</div>
+            </div>
+
+            <!-- 검색 & 필터 -->
+            <div class="search-filter">
+                <input type="text" placeholder="대리점명, 대표명, 전화번호 검색">
+                <select>
+                    <option>전체</option>
+                    <option>신청 건수 10건 이상</option>
+                    <option>신청 건수 5건 이하</option>
+                </select>
+                <button class="btn btn-primary">검색</button>
+            </div>
+
+            <!-- 테이블 -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>대리점명</th>
+                        <th>대리점 대표명</th>
+                        <th>대리점 전화번호</th>
+                        <th>대리점 고객의 상품 신청대기수</th>
+                        <th>상세</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="대리점명">강남대리점</td>
+                        <td data-label="대리점 대표명">김대리</td>
+                        <td data-label="대리점 전화번호">010-1111-2222</td>
+                        <td data-label="신청대기수">8건</td>
+                        <td><button class="btn btn-small btn-secondary" onclick="openDetailModal('gangnam')">상세보기</button></td>
+                    </tr>
+                    <tr>
+                        <td data-label="대리점명">강북대리점</td>
+                        <td data-label="대리점 대표명">이점장</td>
+                        <td data-label="대리점 전화번호">010-3333-4444</td>
+                        <td data-label="신청대기수">12건</td>
+                        <td><button class="btn btn-small btn-secondary" onclick="openDetailModal('gangbuk')">상세보기</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 대리점 대시보드 모달 (읽기 전용) -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content" style="max-width: 1200px; width: 95%;">
+            <div class="modal-header">
+                <div class="modal-title"><span id="modalDealerName">강남대리점</span> 대시보드 (읽기 전용)</div>
+                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+            </div>
+
+            <!-- 대리점 기본 정보 -->
+            <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <div class="product-info">
+                    <strong>대리점 코드:</strong>
+                    <span id="modalDealerCode">ABC123XYZ</span>
+                    <strong>대표자명:</strong>
+                    <span id="modalDealerRep">김대리</span>
+                    <strong>전화번호:</strong>
+                    <span id="modalDealerPhone">010-1111-2222</span>
+                </div>
+            </div>
+
+            <!-- 내 상품 신청서 URL -->
+            <div class="card" style="box-shadow: none; border: 1px solid #e0e0e0;">
+                <div class="card-header">
+                    <div class="card-title" style="font-size: 1.1em;">상품 신청 링크</div>
+                </div>
+                <div class="qr-section">
+                    <div class="qr-url">
+                        <label>신청서 URL</label>
+                        <input type="text" id="modalDealerURL" value="https://eznet.com/order/ABC123XYZ" readonly>
+                        <button class="btn btn-secondary btn-small mt-20" onclick="copyURL()">URL 복사</button>
+                    </div>
+                    <div class="qr-code">
+                        <div class="qr-code-placeholder">QR 코드</div>
+                        <button class="btn btn-secondary btn-small">QR 다운로드</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 통계 카드 -->
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin: 20px 0;">
+                <div class="stat-card">
+                    <div class="stat-number" id="modalStockCount">150</div>
+                    <div class="stat-label">상품 보유</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="modalPendingCount">8</div>
+                    <div class="stat-label">신청 대기</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="modalCompletedCount">45</div>
+                    <div class="stat-label">완료 건수</div>
+                </div>
+            </div>
+
+            <!-- 고객 신청 대시보드 -->
+            <div class="card" style="box-shadow: none; border: 1px solid #e0e0e0;">
+                <div class="card-header">
+                    <div class="card-title" style="font-size: 1.1em;">고객 신청 내역</div>
+                </div>
+
+                <!-- 테이블 -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th>접수일시</th>
+                            <th>고객명</th>
+                            <th>고객 전화번호</th>
+                            <th>고객 상품받을 주소</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalOrderTable">
+                        <tr>
+                            <td data-label="접수일시">2025-01-15 14:30</td>
+                            <td data-label="고객명">홍길동</td>
+                            <td data-label="고객 전화번호">010-1234-5678</td>
+                            <td data-label="고객 상품받을 주소">서울시 강남구 테헤란로...</td>
+                            <td data-label="상태"><span class="badge badge-pending">대기중</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="접수일시">2025-01-15 13:20</td>
+                            <td data-label="고객명">김철수</td>
+                            <td data-label="고객 전화번호">010-2345-6789</td>
+                            <td data-label="고객 상품받을 주소">서울시 서초구 서초대로...</td>
+                            <td data-label="상태"><span class="badge badge-processing">처리중</span></td>
+                        </tr>
+                        <tr>
+                            <td data-label="접수일시">2025-01-14 16:45</td>
+                            <td data-label="고객명">이영희</td>
+                            <td data-label="고객 전화번호">010-3456-7890</td>
+                            <td data-label="고객 상품받을 주소">경기도 성남시 분당구...</td>
+                            <td data-label="상태"><span class="badge badge-completed">완료</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDetailModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 대리점 데이터
+        const dealersData = {
+            'gangnam': {
+                name: '강남대리점',
+                code: 'ABC123XYZ',
+                rep: '김대리',
+                phone: '010-1111-2222',
+                stock: 150,
+                pending: 8,
+                completed: 45,
+                orders: [
+                    { date: '2025-01-15 14:30', customer: '홍길동', phone: '010-1234-5678', address: '서울시 강남구 테헤란로...', status: 'pending' },
+                    { date: '2025-01-15 13:20', customer: '김철수', phone: '010-2345-6789', address: '서울시 서초구 서초대로...', status: 'processing' },
+                    { date: '2025-01-14 16:45', customer: '이영희', phone: '010-3456-7890', address: '경기도 성남시 분당구...', status: 'completed' }
+                ]
+            },
+            'gangbuk': {
+                name: '강북대리점',
+                code: 'DEF456UVW',
+                rep: '이점장',
+                phone: '010-3333-4444',
+                stock: 200,
+                pending: 12,
+                completed: 67,
+                orders: [
+                    { date: '2025-01-16 11:20', customer: '박민수', phone: '010-4444-5555', address: '서울시 강북구...', status: 'pending' },
+                    { date: '2025-01-15 09:30', customer: '최지영', phone: '010-5555-6666', address: '서울시 노원구...', status: 'processing' }
+                ]
+            }
+        };
+
+        function toggleDropdown() {
+            document.getElementById('dropdown').classList.toggle('show');
+        }
+
+        function openDetailModal(dealerId) {
+            const dealer = dealersData[dealerId];
+            if (!dealer) return;
+
+            // 대리점 정보 업데이트
+            document.getElementById('modalDealerName').textContent = dealer.name;
+            document.getElementById('modalDealerCode').textContent = dealer.code;
+            document.getElementById('modalDealerRep').textContent = dealer.rep;
+            document.getElementById('modalDealerPhone').textContent = dealer.phone;
+            document.getElementById('modalDealerURL').value = 'https://eznet.com/order/' + dealer.code;
+
+            // 통계 업데이트
+            document.getElementById('modalStockCount').textContent = dealer.stock;
+            document.getElementById('modalPendingCount').textContent = dealer.pending;
+            document.getElementById('modalCompletedCount').textContent = dealer.completed;
+
+            // 주문 테이블 업데이트
+            const tableBody = document.getElementById('modalOrderTable');
+            tableBody.innerHTML = '';
+            dealer.orders.forEach(order => {
+                const statusBadge = {
+                    'pending': '<span class="badge badge-pending">대기중</span>',
+                    'processing': '<span class="badge badge-processing">처리중</span>',
+                    'completed': '<span class="badge badge-completed">완료</span>',
+                    'cancelled': '<span class="badge badge-cancelled">취소</span>'
+                };
+
+                const row = `
+                    <tr>
+                        <td data-label="접수일시">${order.date}</td>
+                        <td data-label="고객명">${order.customer}</td>
+                        <td data-label="고객 전화번호">${order.phone}</td>
+                        <td data-label="고객 상품받을 주소">${order.address}</td>
+                        <td data-label="상태">${statusBadge[order.status]}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+            document.getElementById('detailModal').classList.add('show');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        function copyURL() {
+            const urlInput = document.getElementById('modalDealerURL');
+            urlInput.select();
+            document.execCommand('copy');
+            alert('URL이 복사되었습니다!');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeDetailModal();
+            }
+        }
+    </script>
+</body>
+</html>
