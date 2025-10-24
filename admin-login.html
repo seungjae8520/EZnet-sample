@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 로그인 - EzNet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>관리자 로그인</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">아이디</label>
+                    <input type="text" id="username" placeholder="아이디를 입력하세요" value="admin">
+                </div>
+                <div class="form-group">
+                    <label for="password">비밀번호</label>
+                    <input type="password" id="password" placeholder="비밀번호를 입력하세요" value="admin1234">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">로그인</button>
+                <div class="text-center mt-20">
+                    <a href="index.html" style="color: #667eea;">메인으로 돌아가기</a>
+                </div>
+                <div class="text-center mt-20" style="padding: 15px; background: #f0f8ff; border-radius: 5px; font-size: 0.9em;">
+                    <strong>테스트 계정</strong><br>
+                    ID: admin / PW: admin1234
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // 가상 계정 검증
+            if (username === 'admin' && password === 'admin1234') {
+                // 로그인 성공
+                sessionStorage.setItem('userType', 'admin');
+                sessionStorage.setItem('username', username);
+                location.href = 'admin-home.html';
+            } else {
+                alert('아이디 또는 비밀번호가 올바르지 않습니다.');
+            }
+        });
+    </script>
+</body>
+</html>

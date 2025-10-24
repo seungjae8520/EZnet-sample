@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 홈 - EzNet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        // 로그인 확인
+        const userType = sessionStorage.getItem('userType');
+        if (userType !== 'admin') {
+            alert('관리자 로그인이 필요합니다.');
+            location.href = 'admin-login.html';
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.href = 'index.html';
+        }
+    </script>
+
+    <!-- 헤더 -->
+    <div class="header">
+        <div class="logo"><img src="./IMG/EZworks_samle_logo.png" alt="EzNet Logo"></div>
+        <div class="user-menu">
+            <div class="user-icon" onclick="toggleDropdown()">👤</div>
+            <div class="dropdown" id="dropdown">
+                <a href="#" onclick="logout()">로그아웃</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 네비게이션 -->
+    <nav class="nav">
+        <ul>
+            <li><a href="admin-home.html" class="active">홈</a></li>
+            <li><a href="admin-dealers.html">대리점 정보</a></li>
+            <li><a href="admin-inquiries.html">대리점 문의</a></li>
+        </ul>
+    </nav>
+
+    <!-- 컨텐츠 -->
+    <div class="container">
+        <!-- 대리점 개설 버튼 -->
+        <div style="text-align: right; margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="openModal()">+ 대리점 개설</button>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">12</div>
+                <div class="stat-label">전체 대리점 개수</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">500</div>
+                <div class="stat-label">총판 보유 상품 개수</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1,234</div>
+                <div class="stat-label">대리점 보유 상품 개수</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">45</div>
+                <div class="stat-label">전체 상품 신청 대기 개수</div>
+            </div>
+        </div>
+
+        <!-- 관리자 상품 판매 카드 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">관리자 상품 판매 신청서</div>
+            </div>
+            <div class="qr-section">
+                <div class="qr-url">
+                    <label>신청서 URL</label>
+                    <input type="text" value="https://eznet.com/order/ADMIN001" readonly>
+                    <button class="btn btn-secondary btn-small mt-20" onclick="copyURL()">URL 복사</button>
+                </div>
+                <div class="qr-code">
+                    <div class="qr-code-placeholder">QR 코드</div>
+                    <button class="btn btn-secondary btn-small">QR 다운로드</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 전체 고객 신청 대시보드 -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">전체 고객 신청 대시보드</div>
+            </div>
+
+            <!-- 검색 & 필터 -->
+            <div class="search-filter">
+                <input type="text" placeholder="고객명, 전화번호, 대리점명 검색">
+                <select>
+                    <option>전체 상태</option>
+                    <option>대기중</option>
+                    <option>처리중</option>
+                    <option>완료</option>
+                    <option>취소</option>
+                </select>
+                <select>
+                    <option>전체 대리점</option>
+                    <option>강남대리점</option>
+                    <option>강북대리점</option>
+                </select>
+                <button class="btn btn-primary">검색</button>
+            </div>
+
+            <!-- 테이블 -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>접수일시</th>
+                        <th>대리점명</th>
+                        <th>고객명</th>
+                        <th>고객 전화번호</th>
+                        <th>고객 상품받을 주소</th>
+                        <th>상태</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="접수일시">2025-01-15 14:30</td>
+                        <td data-label="대리점명">강남대리점</td>
+                        <td data-label="고객명">홍길동</td>
+                        <td data-label="고객 전화번호">010-1234-5678</td>
+                        <td data-label="고객 상품받을 주소">서울시 강남구...</td>
+                        <td data-label="상태"><span class="badge badge-pending">대기중</span></td>
+                        <td>
+                            <button class="btn btn-small btn-secondary">상세</button>
+                            <button class="btn btn-small btn-success">처리</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="접수일시">2025-01-15 13:20</td>
+                        <td data-label="대리점명">강북대리점</td>
+                        <td data-label="고객명">김철수</td>
+                        <td data-label="고객 전화번호">010-2345-6789</td>
+                        <td data-label="고객 상품받을 주소">서울시 강북구...</td>
+                        <td data-label="상태"><span class="badge badge-processing">처리중</span></td>
+                        <td>
+                            <button class="btn btn-small btn-secondary">상세</button>
+                            <button class="btn btn-small btn-success">처리</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td data-label="접수일시">2025-01-14 16:45</td>
+                        <td data-label="대리점명">강남대리점</td>
+                        <td data-label="고객명">이영희</td>
+                        <td data-label="고객 전화번호">010-3456-7890</td>
+                        <td data-label="고객 상품받을 주소">경기도 성남시...</td>
+                        <td data-label="상태"><span class="badge badge-completed">완료</span></td>
+                        <td>
+                            <button class="btn btn-small btn-secondary">상세</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 대리점 개설 모달 -->
+    <div class="modal" id="dealerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">대리점 개설</div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label>대리점 코드</label>
+                    <input type="text" value="ABC123XYZ" readonly style="background: #f0f0f0;">
+                </div>
+                <div class="form-group">
+                    <label>대리점명 *</label>
+                    <input type="text" placeholder="대리점명을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>대표자명 *</label>
+                    <input type="text" placeholder="대표자명을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>전화번호 *</label>
+                    <input type="tel" placeholder="010-0000-0000">
+                </div>
+                <div class="form-group">
+                    <label>이메일</label>
+                    <input type="email" placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label>주소</label>
+                    <input type="text" placeholder="주소를 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>추가 정보</label>
+                    <textarea placeholder="추가 정보를 입력하세요"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">취소</button>
+                    <button type="button" class="btn btn-primary">개설하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            document.getElementById('dropdown').classList.toggle('show');
+        }
+
+        function openModal() {
+            document.getElementById('dealerModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('dealerModal').classList.remove('show');
+        }
+
+        function copyURL() {
+            alert('URL이 복사되었습니다!');
+        }
+
+        // 모달 외부 클릭시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('dealerModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
